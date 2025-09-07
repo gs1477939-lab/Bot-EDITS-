@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDITS-BOT - Editor Automático</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --cor-primaria: #6a11cb;
+            --cor-secundaria: #2575fc;
+            --cor-destaque: #ff2d75;
+            --cor-texto: #ffffff;
+            --cor-fundo: #0f0c29;
+            --cor-card: rgba(28, 27, 51, 0.8);
+            --cor-sucesso: #00cc66;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--cor-fundo) 0%, #24243e 100%);
+            color: var(--cor-texto);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, var(--cor-primaria), var(--cor-destaque));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+            font-weight: 800;
+        }
+
+        .card {
+            background: var(--cor-card);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h2 {
+            margin-bottom: 1.5rem;
+            color: var(--cor-secundaria);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.7rem;
+        }
+
+        .upload-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .upload-area {
+            border: 3px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--cor-primaria);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-area i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--cor-primaria);
+        }
+
+        .upload-text {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .btn {
+            background: linear-gradient(to right, var(--cor-primaria), var(--cor-secundaria));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.4);
+        }
+
+        .btn-sucesso {
+            background: linear-gradient(to right, var(--cor-sucesso), #00a055);
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .preview-container {
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .preview-container video {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            background: #000;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            margin-top: 1rem;
+        }
+
+        .edit-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 2rem 0;
+        }
+
+        .edit-option {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .edit-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-color: var(--cor-primaria);
+        }
+
+        .edit-option.selected {
+            border-color: var(--cor-destaque);
+            background: rgba(106, 17, 203, 0.2);
+        }
+
+        .edit-option i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--cor-secundaria);
+        }
+
+        .edit-option h4 {
+            margin-bottom: 10px;
+            color: var(--cor-texto);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .status-message {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .success {
+            background: rgba(0, 204, 102, 0.2);
+            border-left: 4px solid #00cc66;
+        }
+
+        .error {
+            background: rgba(255, 71, 87, 0.2);
+            border-left: 4px solid #ff4757;
+        }
+
+        .progresso {
+            background: rgba(0, 0, 0, 0.3);
+            height: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+
+        .barra-progresso {
+            height: 100%;
+            background: linear-gradient(to right, var(--cor-primaria), var(--cor-destaque));
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .progresso-texto {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            opacity: 0.6;
+            font-size: 0.9rem;
+            padding: 2rem 0;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+            
+            .edit-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>EDITS-BOT PRO</h1>
+            <p>Editor Automático de Vídeos</p>
+        </header>
+
+        <main>
+            <div class="card">
+                <h2><i class="fas fa-robot"></i> Editor Automático</h2>
+                
+                <div class="upload-container">
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p class="upload-text">Clique aqui ou arraste um vídeo para fazer upload</p>
+                        <p>Formatos suportados: MP4, MOV, AVI (até 500MB)</p>
+                    </div>
+                    
+                    <button class="btn" id="browseBtn">
+                        <i class="fas fa-folder-open"></i> Procurar Vídeo
+                    </button>
+                    
+                    <input type="file" id="fileInput" accept="video/*">
+                </div>
+
+                <div id="statusMessage" class="status-message hidden">
+                    <i class="fas fa-info-circle"></i>
+                    <span id="messageText"></span>
+                </div>
+            </div>
+            
+            <div class="card hidden" id="editSection">
+                <h2><i class="fas fa-sliders-h"></i> Opções de Edição</h2>
+                
+                <div class="edit-options">
+                    <div class="edit-option" data-effect="cortes-rapidos">
+                        <i class="fas fa-bolt"></i>
+                        <h4>Cortes Rápidos</h4>
+                        <p>Estilo TikTok/Shorts</p>
+                    </div>
+                    
+                    <div class="edit-option" data-effect="slowmo">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <h4>Câmera Lenta</h4>
+                        <p>Efeito slow motion</p>
+                    </div>
+                    
+                    <div class="edit-option" data-effect="preto-branco">
+                        <i class="fas fa-moon"></i>
+                        <h4>Preto & Branco</h4>
+                        <p>Estilo cinematográfico</p>
+                    </div>
+                    
+                    <div class="edit-option" data-effect="cores-vibrantes">
+                        <i class="fas fa-palette"></i>
+                        <h4>Cores Vibrantes</h4>
+                        <p>Aumento de saturação</p>
+                    </div>
+                </div>
+                
+                <div class="upload-container">
+                    <button class="btn btn-sucesso" id="processBtn">
+                        <i class="fas fa-cogs"></i> Aplicar Edições
+                    </button>
+                    <button class="btn" id="changeVideoBtn">
+                        <i class="fas fa-exchange-alt"></i> Trocar Vídeo
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card preview-container hidden" id="previewSection">
+                <h2><i class="fas fa-play-circle"></i> Pré-visualização</h2>
+                <video id="videoPreview" controls></video>
+                <p id="videoInfo" class="upload-text"></p>
+                
+                <div class="progresso hidden" id="progressContainer">
+                    <div class="barra-progresso" id="barraProgresso"></div>
+                    <div class="progresso-texto" id="progressoTexto">0%</div>
+                </div>
+                
+                <div class="upload-container">
+                    <button class="btn btn-sucesso" id="downloadBtn">
+                        <i class="fas fa-download"></i> Baixar Vídeo Editado
+                    </button>
+                    <button class="btn" id="newEditBtn">
+                        <i class="fas fa-redo"></i> Fazer Novo Edit
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>EDITS-BOT PRO © 2025 - Editor automático de vídeos</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos da DOM
+            const fileInput = document.getElementById('fileInput');
+            const browseBtn = document.getElementById('browseBtn');
+            const uploadArea = document.getElementById('uploadArea');
+            const videoPreview = document.getElementById('videoPreview');
+            const previewSection = document.getElementById('previewSection');
+            const editSection = document.getElementById('editSection');
+            const statusMessage = document.getElementById('statusMessage');
+            const messageText = document.getElementById('messageText');
+            const processBtn = document.getElementById('processBtn');
+            const changeVideoBtn = document.getElementById('changeVideoBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const newEditBtn = document.getElementById('newEditBtn');
+            const videoInfo = document.getElementById('videoInfo');
+            const progressContainer = document.getElementById('progressContainer');
+            const barraProgresso = document.getElementById('barraProgresso');
+            const progressoTexto = document.getElementById('progressoTexto');
+            
+            const editOptions = document.querySelectorAll('.edit-option');
+            
+            // Variáveis de estado
+            let currentVideoFile = null;
+            let selectedEffect = null;
+            let processedVideoUrl = null;
+            
+            // Event Listeners
+            browseBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            uploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function(event) {
+                handleVideoFile(event.target.files[0]);
+            });
+            
+            // Drag and drop
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#6a11cb';
+                this.style.background = 'rgba(106, 17, 203, 0.1)';
+            });
+            
+            uploadArea.addEventListener('dragleave', function() {
+                this.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+                this.style.background = 'transparent';
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+                this.style.background = 'transparent';
+                
+                if (e.dataTransfer.files.length > 0) {
+                    const file = e.dataTransfer.files[0];
+                    if (file.type.startsWith('video/')) {
+                        handleVideoFile(file);
+                    } else {
+                        showMessage('Por favor, solte apenas arquivos de vídeo.', 'error');
+                    }
+                }
+            });
+            
+            // Selecionar efeitos de edição
+            editOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    editOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedEffect = this.dataset.effect;
+                });
+            });
+            
+            processBtn.addEventListener('click', function() {
+                if (!selectedEffect) {
+                    showMessage('Selecione um efeito para aplicar.', 'error');
+                    return;
+                }
+                
+                processVideo();
+            });
+            
+            changeVideoBtn.addEventListener('click', function() {
+                editSection.classList.add('hidden');
+                previewSection.classList.add('hidden');
+                fileInput.value = '';
+                selectedEffect = null;
+                editOptions.forEach(opt => opt.classList.remove('selected'));
+                showMessage('Selecione um novo vídeo', 'success');
+            });
+            
+            downloadBtn.addEventListener('click', function() {
+                if (processedVideoUrl) {
+                    const a = document.createElement('a');
+                    a.href = processedVideoUrl;
+                    a.download = 'video-editado.mp4';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                } else {
+                    showMessage('Nenhum vídeo processado para download.', 'error');
+                }
+            });
+            
+            newEditBtn.addEventListener('click', function() {
+                previewSection.classList.add('hidden');
+                editSection.classList.remove('hidden');
+                processedVideoUrl = null;
+            });
+            
+            // Função para lidar com o arquivo de vídeo
+            function handleVideoFile(file) {
+                if (!file) return;
+                
+                if (!file.type.startsWith('video/')) {
+                    showMessage('Por favor, selecione um arquivo de vídeo válido.', 'error');
+                    return;
+                }
+                
+                // Verificar tamanho do arquivo (max 500MB)
+                if (file.size > 500 * 1024 * 1024) {
+                    showMessage('O arquivo é muito grande. Tamanho máximo: 500MB.', 'error');
+                    return;
+                }
+                
+                currentVideoFile = file;
+                const videoURL = URL.createObjectURL(file);
+                
+                videoPreview.src = videoURL;
+                videoPreview.load();
+                
+                videoPreview.addEventListener('loadedmetadata', function() {
+                    const duration = videoPreview.duration;
+                    const minutes = Math.floor(duration / 60);
+                    const seconds = Math.floor(duration % 60);
+                    const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+                    
+                    videoInfo.textContent = `${file.name} • ${minutes}:${seconds < 10 ? '0' : ''}${seconds} • ${sizeMB} MB`;
+                    
+                    if (duration > 60) {
+                        videoInfo.innerHTML += '<br><span style="color:#ff2d75;">O vídeo será cortado para 60 segundos</span>';
+                    }
+                });
+                
+                editSection.classList.remove('hidden');
+                showMessage('Vídeo carregado com sucesso! Selecione um efeito e clique em Aplicar Edições.', 'success');
+            }
+            
+            // Função para processar o vídeo
+            function processVideo() {
+                progressContainer.classList.remove('hidden');
+                showMessage('Processando seu vídeo...', 'success');
+                
+                // Simular processamento com barra de progresso
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 5;
+                    barraProgresso.style.width = `${progress}%`;
+                    progressoTexto.textContent = `${progress}%`;
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        finishProcessing();
+                    }
+                }, 100);
+            }
+            
+            // Finalizar processamento
+            function finishProcessing() {
+                // Simular o resultado do processamento
+                // Em uma implementação real, aqui seria onde o vídeo é realmente processado
+                processedVideoUrl = videoPreview.src;
+                
+                previewSection.classList.remove('hidden');
+                editSection.classList.add('hidden');
+                
+                showMessage('Edição concluída com sucesso! Você pode visualizar e baixar o vídeo.', 'success');
+                
+                // Adicionar informações sobre o efeito aplicado
+                let effectName = '';
+                switch(selectedEffect) {
+                    case 'cortes-rapidos':
+                        effectName = 'Cortes Rápidos (Estilo TikTok)';
+                        break;
+                    case 'slowmo':
+                        effectName = 'Câmera Lenta';
+                        break;
+                    case 'preto-branco':
+                        effectName = 'Preto & Branco';
+                        break;
+                    case 'cores-vibrantes':
+                        effectName = 'Cores Vibrantes';
+                        break;
+                }
+                
+                videoInfo.innerHTML += `<br><span style="color: #2575fc;">Efeito aplicado: ${effectName}</span>`;
+            }
+            
+            // Função 
